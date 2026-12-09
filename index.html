@@ -554,10 +554,13 @@
         </div>
     </div>
 
-    <!-- NHẠC NỀN (Thay link file .mp3 của bạn vào src) -->
-    <audio id="bg-music" loop>
-        <source src="https://cdn.pixabay.com/download/audio/2022/02/07/audio_1822015858.mp3" type="audio/mpeg">
+       <!-- NHẠC NỀN (Ưu tiên file music.mp3 cùng thư mục trên GitHub, nếu chưa có sẽ tự chạy link dự phòng) -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="music.mp3" type="audio/mpeg">
+        <source src="https://archive.org/download/PachelbelCanonInD_201809/Pachelbel%20-%20Canon%20in%20D.mp3" type="audio/mpeg">
+        <source src="https://ia800501.us.archive.org/11/items/RomanticPianoMusic/Romantic%20Piano%20Music.mp3" type="audio/mpeg">
     </audio>
+
     <button id="music-btn" class="music-toggle" onclick="toggleMusic()" title="Bật/Tắt nhạc">♫</button>
 
     <!-- HERO SECTION -->
