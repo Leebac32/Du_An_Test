@@ -3,460 +3,811 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our Memories - Kỷ Niệm Yêu Thương</title>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>Thiệp Mời Cưới | Minh Quân & Thảo Linh</title>
+    <!-- Google Fonts hỗ trợ tiếng Việt đẹp mắt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+    
     <style>
         :root {
-            --primary: #ff6b81;
-            --primary-dark: #ff4757;
-            --card-bg: rgba(255, 255, 255, 0.92);
-            --text-main: #2f3542;
-            --text-muted: #747d8c;
-            --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --bg-cream: #FAF8F5;
+            --bg-card: #FFFFFF;
+            --primary-green: #233329;
+            --accent-gold: #C5A059;
+            --accent-gold-light: #E6D2A8;
+            --text-dark: #2C2C2C;
+            --text-muted: #6E6A63;
+            --font-serif: 'Cormorant Garamond', serif;
+            --font-sans: 'Montserrat', sans-serif;
+            --font-script: 'Great Vibes', cursive;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Quicksand', sans-serif;
-            background: linear-gradient(120deg, #fccb90 0%, #d57eeb 100%);
+            background-color: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* --- MÀN HÌNH PHONG BÌ MỞ THIỆP --- */
+        #envelope-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #2D4034 0%, #18241D 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            color: var(--bg-cream);
+            transition: opacity 1s ease, visibility 1s ease, transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        #envelope-overlay.opened {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-100%);
+        }
+
+        .envelope-border {
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            padding: 40px 25px;
+            max-width: 450px;
+            width: 100%;
+            position: relative;
+        }
+
+        .envelope-border::before {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            pointer-events: none;
+        }
+
+        .guest-welcome {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-gold-light);
+            margin-bottom: 10px;
+        }
+
+        .guest-name-display {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            font-style: italic;
+            color: #FFFFFF;
+            margin-bottom: 25px;
+            min-height: 45px;
+        }
+
+        .wax-seal-btn {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #DFBD78, #A8823B);
+            border: 3px solid #F3E2BA;
+            color: #18241D;
+            font-family: var(--font-serif);
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            animation: pulseSeal 2s infinite;
+        }
+
+        .wax-seal-btn:hover {
+            transform: scale(1.08);
+        }
+
+        @keyframes pulseSeal {
+            0% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.6); }
+            70% { box-shadow: 0 0 0 18px rgba(197, 160, 89, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+        }
+
+        /* --- NÚT NHẠC NỀN --- */
+        .music-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary-green);
+            color: var(--accent-gold);
+            border: 1px solid var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            font-size: 1.2rem;
+        }
+
+        .music-toggle.playing {
+            animation: spinSlow 6s linear infinite;
+        }
+
+        @keyframes spinSlow {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
             min-height: 100vh;
-            color: var(--text-main);
-            padding-bottom: 90px;
+            background: linear-gradient(rgba(24, 36, 29, 0.55), rgba(24, 36, 29, 0.75)),
+                        url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #FFFFFF;
+            padding: 40px 20px;
+            position: relative;
         }
 
-        /* MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ */
-        #authScreen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
-            display: flex; justify-content: center; align-items: center; z-index: 1000;
-        }
-        .auth-box {
-            background: white; padding: 35px; border-radius: 24px; width: 90%; max-width: 400px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center;
-        }
-        .auth-box h2 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--primary-dark); margin-bottom: 20px; }
-        .auth-input { width: 100%; padding: 12px 16px; margin-bottom: 15px; border: 1px solid #ced6e0; border-radius: 12px; font-family: inherit; font-size: 1rem; outline: none; }
-        .auth-btn { width: 100%; padding: 12px; background: var(--primary-dark); color: white; border: none; border-radius: 12px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-bottom: 10px; }
-        .auth-switch { font-size: 0.9rem; color: var(--text-muted); cursor: pointer; text-decoration: underline; }
-
-        /* GIAO DIỆN CHÍNH */
-        .container { max-width: 1000px; margin: 0 auto; padding: 20px; display: none; }
-        .container.active { display: block; }
-
-        .hero-card {
-            background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 24px;
-            padding: 30px 20px; text-align: center; box-shadow: var(--shadow); margin-bottom: 25px; position: relative;
-        }
-        .hero-title { font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: var(--primary-dark); margin-bottom: 10px; }
-        
-        .counter-grid { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 15px; }
-        .time-box { background: #fff0f3; border: 2px solid #ffccd5; border-radius: 16px; padding: 15px 20px; min-width: 90px; }
-        .time-box .num { display: block; font-size: 2rem; font-weight: 700; color: var(--primary-dark); }
-        .time-box .label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
-
-        /* NÚT MỞ BẢNG QUẢN TRỊ GÓC */
-        .admin-trigger-btn {
-            position: fixed; top: 20px; right: 20px; background: white; color: var(--primary-dark);
-            border: 2px solid var(--primary-dark); padding: 10px 18px; border-radius: 30px;
-            font-weight: 700; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.1); z-index: 99;
+        .hero-subtitle {
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            color: var(--accent-gold-light);
+            margin-bottom: 20px;
         }
 
-        /* MODAL NHẬP MẬT KHẨU QUẢN TRỊ & QUẢN TRỊ */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
-            display: none; justify-content: center; align-items: center; z-index: 1001;
+        .hero-names {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 8vw, 5.5rem);
+            font-weight: 400;
+            line-height: 1.1;
+            margin-bottom: 20px;
         }
-        .modal-overlay.active { display: flex; }
-        .modal-box {
-            background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 500px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto;
+
+        .hero-names span {
+            display: block;
+            font-family: var(--font-script);
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: var(--accent-gold);
+            margin: 5px 0;
         }
-        .modal-box h3 { margin-bottom: 15px; color: var(--primary-dark); font-size: 1.4rem; }
-        .close-modal { float: right; background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted); }
 
-        .control-group { margin-bottom: 15px; text-align: left; }
-        .control-group label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
-        .control-group input, .control-group select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #ced6e0; font-family: inherit; }
-
-        .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-        .filter-btn { padding: 6px 12px; border: 1px solid #dfe4ea; background: white; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
-        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
-
-        canvas { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 10px auto; display: block;}
-
-        .btn-primary { background: var(--primary-dark); color: white; border: none; padding: 12px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; margin-top: 10px; }
-
-        /* KHO KỶ NIỆM */
-        .section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 15px; color: var(--text-main); }
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
-        .memory-item { background: white; padding: 12px; border-radius: 14px; box-shadow: 0 5px 15px rgba(0,0,0,0.06); text-align: center; }
-        .memory-item img, .memory-item video { width: 100%; border-radius: 8px; display: block; margin-bottom: 10px; object-fit: cover; max-height: 250px;}
-        .memory-actions { display: flex; justify-content: space-between; gap: 8px; }
-        .btn-sm { flex: 1; padding: 6px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.8rem; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
-        .btn-download { background: #eccc68; color: #2f3542; }
-        .btn-delete { background: #ff7f50; color: white; }
-
-        /* THANH NHẠC */
-        .music-bar {
-            position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
-            width: 92%; max-width: 600px; background: rgba(47, 53, 66, 0.95); backdrop-filter: blur(10px);
-            color: white; padding: 10px 20px; border-radius: 50px; display: flex; align-items: center; justify-content: space-between;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 90;
+        .hero-date {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            border-top: 1px solid rgba(255,255,255,0.4);
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            padding: 10px 30px;
+            margin-top: 15px;
         }
-        .music-info { display: flex; align-items: center; gap: 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 70%; font-size: 0.9rem; }
-        .music-btn { background: var(--primary); border: none; color: white; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+
+        /* --- CONTAINER & CHUNG --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 80px 20px;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-tag {
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            color: var(--primary-green);
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .divider-ornament {
+            width: 80px;
+            height: 1px;
+            background: var(--accent-gold);
+            margin: 18px auto 0;
+            position: relative;
+        }
+
+        .divider-ornament::after {
+            content: '♦';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-cream);
+            padding: 0 8px;
+            color: var(--accent-gold);
+            font-size: 0.8rem;
+        }
+
+        /* --- LỜI NGỎ & CẶP ĐÔI --- */
+        .quote-box {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 60px;
+            font-family: var(--font-serif);
+            font-size: 1.4rem;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .couple-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            align-items: center;
+        }
+
+        .couple-card {
+            background: var(--bg-card);
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(197, 160, 89, 0.25);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.04);
+        }
+
+        .couple-img {
+            width: 200px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 100px 100px 0 0;
+            margin-bottom: 20px;
+            border: 3px solid var(--bg-cream);
+            outline: 1px solid var(--accent-gold);
+        }
+
+        .couple-role {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+        }
+
+        .couple-name {
+            font-family: var(--font-serif);
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin: 5px 0 12px;
+        }
+
+        .parents-info {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* --- COUNTDOWN --- */
+        .countdown-section {
+            background: var(--primary-green);
+            color: #FFFFFF;
+            padding: 70px 20px;
+            text-align: center;
+        }
+
+        .countdown-grid {
+            display: flex;
+            justify-content: center;
+            gap: clamp(15px, 4vw, 40px);
+            margin-top: 35px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            padding: 20px 25px;
+            min-width: 100px;
+            background: rgba(255,255,255,0.03);
+        }
+
+        .time-number {
+            font-family: var(--font-serif);
+            font-size: 2.8rem;
+            color: var(--accent-gold);
+            line-height: 1;
+            display: block;
+        }
+
+        .time-label {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            display: block;
+            color: var(--accent-gold-light);
+        }
+
+        /* --- SỰ KIỆN & ĐỊA ĐIỂM --- */
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .event-card {
+            background: var(--bg-card);
+            padding: 40px 30px;
+            text-align: center;
+            border-top: 3px solid var(--accent-gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+        }
+
+        .event-title {
+            font-family: var(--font-serif);
+            font-size: 1.8rem;
+            color: var(--primary-green);
+            margin-bottom: 15px;
+        }
+
+        .event-detail {
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .btn-outline {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 26px;
+            border: 1px solid var(--primary-green);
+            color: var(--primary-green);
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary-green);
+            color: #FFFFFF;
+        }
+
+        /* --- ALBUM ẢNH --- */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .gallery-grid img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .gallery-grid img:hover {
+            transform: scale(1.03);
+        }
+
+        /* --- RSVP & MỪNG CƯỚI --- */
+        .rsvp-box {
+            background: var(--bg-card);
+            padding: 50px 30px;
+            max-width: 650px;
+            margin: 0 auto;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--primary-green);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #DDD;
+            background: var(--bg-cream);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .btn-gold {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-green);
+            color: var(--accent-gold-light);
+            border: none;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .btn-gold:hover {
+            background: #18241D;
+        }
+
+        /* --- MODAL MỪNG CƯỚI --- */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            padding: 35px 25px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            border: 2px solid var(--accent-gold);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .qr-placeholder {
+            width: 200px;
+            height: 200px;
+            margin: 15px auto;
+            background: #F4F4F4;
+            border: 1px dashed var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* --- HIỆU ỨNG SCROLL REVEAL --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        footer {
+            background: #18241D;
+            color: var(--accent-gold-light);
+            text-align: center;
+            padding: 40px 20px;
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+        }
     </style>
 </head>
 <body>
 
-    <!-- MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ -->
-    <div id="authScreen">
-        <div class="auth-box">
-            <h2 id="authTitle">Đăng Nhập</h2>
-            <input type="text" id="authUsername" class="auth-input" placeholder="Tên tài khoản">
-            <input type="password" id="authPassword" class="auth-input" placeholder="Mật khẩu">
-            <button class="auth-btn" id="authActionBtn" onclick="handleAuth()">Đăng Nhập</button>
-            <span class="auth-switch" onclick="toggleAuthMode()" id="authSwitchText">Chưa có tài khoản? Tạo tài khoản mới</span>
+    <!-- MÀN HÌNH PHONG BÌ MỞ ĐẦU -->
+    <div id="envelope-overlay">
+        <div class="envelope-border">
+            <p class="guest-welcome">Trân trọng kính mời</p>
+            <div id="guest-name" class="guest-name-display">Quý Khách</div>
+            <p style="font-size: 0.9rem; opacity: 0.85; margin-bottom: 10px;">
+                Đến dự buổi tiệc chung vui cùng gia đình chúng tôi
+            </p>
+            <button class="wax-seal-btn" onclick="openInvitation()">MỞ THIỆP</button>
+            <p style="font-size: 0.75rem; letter-spacing: 2px; color: var(--accent-gold-light); margin-top: 10px;">
+                20 . 12 . 2026
+            </p>
         </div>
     </div>
 
-    <!-- NÚT GÓC ĐỂ VÀO QUẢN TRỊ -->
-    <button class="admin-trigger-btn" id="adminTriggerBtn" style="display:none;" onclick="openAdminCheck()">⚙️ Quản Trị</button>
+    <!-- NHẠC NỀN (Thay link file .mp3 của bạn vào src) -->
+    <audio id="bg-music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/02/07/audio_1822015858.mp3" type="audio/mpeg">
+    </audio>
+    <button id="music-btn" class="music-toggle" onclick="toggleMusic()" title="Bật/Tắt nhạc">♫</button>
 
-    <!-- GIAO DIỆN CHÍNH -->
-    <div class="container" id="mainContainer">
-        <!-- BỘ ĐẾM NGÀY -->
-        <div class="hero-card">
-            <h1 class="hero-title">Khoảng Thời Gian Bên Nhau</h1>
-            <div class="counter-grid">
-                <div class="time-box"><span class="num" id="days">0</span><span class="label">Ngày</span></div>
-                <div class="time-box"><span class="num" id="hours">00</span><span class="label">Giờ</span></div>
-                <div class="time-box"><span class="num" id="minutes">00</span><span class="label">Phút</span></div>
-                <div class="time-box"><span class="num" id="seconds">00</span><span class="label">Giây</span></div>
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <p class="hero-subtitle">Save The Date</p>
+        <h1 class="hero-names">
+            Minh Quân
+            <span>&amp;</span>
+            Thảo Linh
+        </h1>
+        <div class="hero-date">CHỦ NHẬT • 20 . 12 . 2026</div>
+    </header>
+
+    <!-- LỜI NGỎ & CÔ DÂU CHÚ RỂ -->
+    <section class="container reveal">
+        <div class="quote-box">
+            “Hôn nhân không phải là điểm đến, mà là hành trình hai tâm hồn cùng nhau đi qua mọi mùa hoa nở.”
+        </div>
+
+        <div class="couple-grid">
+            <div class="couple-card">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Chú rể" class="couple-img">
+                <p class="couple-role">Chú Rể</p>
+                <h2 class="couple-name">Nguyễn Minh Quân</h2>
+                <div class="parents-info">
+                    Con ông: <strong>Nguyễn Văn Hùng</strong><br>
+                    Con bà: <strong>Trần Thị Mai</strong><br>
+                    <span>Quận Hoàn Kiếm, Hà Nội</span>
+                </div>
+            </div>
+
+            <div class="couple-card">
+                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80" alt="Cô dâu" class="couple-img">
+                <p class="couple-role">Cô Dâu</p>
+                <h2 class="couple-name">Lê Thảo Linh</h2>
+                <div class="parents-info">
+                    Con ông: <strong>Lê Hoàng Nam</strong><br>
+                    Con bà: <strong>Phạm Thanh Hương</strong><br>
+                    <span>Quận Ba Đình, Hà Nội</span>
+                </div>
             </div>
         </div>
+    </section>
 
-        <!-- KHO KỶ NIỆM (HIỆN NGAY BÊN DƯỚI) -->
-        <div class="section-title">Kho Kỷ Niệm Của Chúng Mình</div>
-        <div class="gallery-grid" id="galleryGrid">
-            <div style="grid-column: 1/-1; text-align:center; color:#747d8c; padding:30px;">Đang tải dữ liệu...</div>
+    <!-- ĐẾM NGƯỢC THỜI GIAN -->
+    <section class="countdown-section reveal">
+        <p class="section-tag">Counting Down To The Big Day</p>
+        <h2 class="section-title" style="color: #FFFFFF;">Cùng Đếm Ngược Ngày Chung Đôi</h2>
+        <div class="countdown-grid">
+            <div class="time-box">
+                <span id="days" class="time-number">00</span>
+                <span class="time-label">Ngày</span>
+            </div>
+            <div class="time-box">
+                <span id="hours" class="time-number">00</span>
+                <span class="time-label">Giờ</span>
+            </div>
+            <div class="time-box">
+                <span id="minutes" class="time-number">00</span>
+                <span class="time-label">Phút</span>
+            </div>
+            <div class="time-box">
+                <span id="seconds" class="time-number">00</span>
+                <span class="time-label">Giây</span>
+            </div>
         </div>
-    </div>
+    </section>
 
-    <!-- MODAL 1: NHẬP MẬT KHẨU ĐỂ VÀO QUẢN TRỊ -->
-    <div class="modal-overlay" id="passwordModal">
-        <div class="modal-box" style="max-width: 350px; text-align: center;">
-            <button class="close-modal" onclick="closeModal('passwordModal')">&times;</button>
-            <h3>Bảo Mật</h3>
-            <p style="font-size: 0.9rem; color: #747d8c; margin-bottom: 15px;">Nhập lại mật khẩu để mở khóa chỉnh sửa</p>
-            <input type="password" id="confirmPasswordInput" class="auth-input" placeholder="Mật khẩu tài khoản">
-            <button class="auth-btn" onclick="verifyAdminPassword()">Xác Nhận</button>
+    <!-- THÔNG TIN TIỆC CƯỚI -->
+    <section class="container reveal">
+        <div class="section-header">
+            <p class="section-tag">Wedding Events</p>
+            <h2 class="section-title">Thời Gian &amp; Địa Điểm</h2>
+            <div class="divider-ornament"></div>
         </div>
-    </div>
 
-    <!-- MODAL 2: BẢNG CHỈNH SỬA (ĐỔI NGÀY, THÊM ẢNH/VIDEO/NHẠC) -->
-    <div class="modal-overlay" id="adminModal">
-        <div class="modal-box">
-            <button class="close-modal" onclick="closeModal('adminModal')">&times;</button>
-            <h3>Bảng Điều Khiển & Thiết Kế</h3>
+        <div class="events-grid">
+            <div class="event-card">
+                <h3 class="event-title">Lễ Thành Hôn</h3>
+                <p class="event-detail"><strong>09:30 Sáng</strong> — Chủ Nhật, 20/12/2026</p>
+                <p class="event-detail" style="color: var(--text-muted);">(Tức ngày 12 tháng 11 năm Bính Ngọ)</p>
+                <p class="event-detail"><strong>Tư Gia Nhà Trai</strong><br>Số 18 Phố Lý Thường Kiệt, Hoàn Kiếm, Hà Nội</p>
+                <a href="https://maps.google.com" target="_blank" class="btn-outline">Xem Bản Đồ</a>
+            </div>
+
+            <div class="event-card">
+                <h3 class="event-title">Tiệc Cưới Chung Vui</h3>
+                <p class="event-detail"><strong>11:30 Trưa</strong> — Chủ Nhật, 20/12/2026</p>
+                <p class="event-detail" style="color: var(--text-muted);">Đón khách lúc 11:00 • Khai tiệc lúc 11:30</p>
+                <p class="event-detail"><strong>Trung Tâm Tiệc Cưới Melia</strong><br>Sảnh Grand Ballroom, 44B Lý Thường Kiệt, Hà Nội</p>
+                <a href="https://maps.google.com" target="_blank" class="btn-outline">Chỉ Đường Google Maps</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALBUM ẢNH CƯỚI -->
+    <section class="container reveal" style="padding-top: 10px;">
+        <div class="section-header">
+            <p class="section-tag">Our Memories</p>
+            <h2 class="section-title">Khoảnh Khắc Hạnh Phúc</h2>
+            <div class="divider-ornament"></div>
+        </div>
+
+        <div class="gallery-grid">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Ảnh cưới 1">
+            <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=600&q=80" alt="Ảnh cưới 2">
+            <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" alt="Ảnh cưới 3">
+            <img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=600&q=80" alt="Ảnh cưới 4">
+        </div>
+    </section>
+
+    <!-- XÁC NHẬN THAM DỰ (RSVP) & MỪNG CƯỚI -->
+    <section class="container reveal" style="padding-top: 10px;">
+        <div class="section-header">
+            <p class="section-tag">R.S.V.P</p>
+            <h2 class="section-title">Xác Nhận Tham Dự</h2>
+            <div class="divider-ornament"></div>
+        </div>
+
+        <div class="rsvp-box">
+            <form id="rsvp-form" onsubmit="submitRSVP(event)">
+                <div class="form-group">
+                    <label>Tên của bạn</label>
+                    <input type="text" id="rsvp-name" class="form-control" placeholder="Nhập họ và tên..." required>
+                </div>
+                <div class="form-group">
+                    <label>Bạn sẽ tham dự chứ?</label>
+                    <select id="rsvp-status" class="form-control">
+                        <option value="Sẽ tham dự">Chắc chắn rồi, tôi sẽ đến chung vui!</option>
+                        <option value="Đi cùng người thân">Tôi sẽ đi cùng gia đình / người thương</option>
+                        <option value="Bận">Tiếc quá, tôi không thể tham dự được</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Lời chúc gửi tới Cô Dâu &amp; Chú Rể</label>
+                    <textarea id="rsvp-wish" rows="3" class="form-control" placeholder="Viết lời chúc ngọt ngào của bạn..."></textarea>
+                </div>
+                <button type="submit" class="btn-gold">Gửi Xác Nhận</button>
+            </form>
+
+            <div style="text-align: center; margin-top: 25px; padding-top: 20px; border-top: 1px dashed #DDD;">
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">
+                    Nếu ở xa không thể trực tiếp tham dự, bạn có thể gửi quà mừng online:
+                </p>
+                <button class="btn-outline" onclick="toggleModal(true)">Hộp Mừng Cưới Online</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- POPUP MÃ QR MỪNG CƯỚI -->
+    <div id="gift-modal" class="modal" onclick="if(event.target === this) toggleModal(false)">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal(false)">&times;</span>
+            <h3 style="font-family: var(--font-serif); font-size: 1.8rem; color: var(--primary-green);">Mừng Cưới Cô Dâu &amp; Chú Rể</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">Sự hiện diện của bạn là món quà quý giá nhất!</p>
             
-            <div class="control-group">
-                <label>1. Đặt lại ngày kỷ niệm bắt đầu:</label>
-                <input type="date" id="startDateInput" onchange="updateStartDateServer()">
+            <!-- Thay div này bằng thẻ <img src="link-anh-qr-cua-ban.jpg" style="width:200px; margin:15px auto;"> -->
+            <div class="qr-placeholder">
+                [Chèn ảnh QR Ngân Hàng của bạn tại đây]
             </div>
-
-            <hr style="margin: 15px 0; border:0; border-top:1px solid #dfe4ea;">
-
-            <div class="control-group">
-                <label>2. Thiết kế Ảnh Polaroid:</label>
-                <input type="file" id="imageLoader" accept="image/*">
-            </div>
-            <div class="control-group">
-                <label>Bộ lọc màu:</label>
-                <div class="filter-btns">
-                    <button class="filter-btn active" onclick="setFilter('none', this)">Gốc</button>
-                    <button class="filter-btn" onclick="setFilter('sepia(0.45) contrast(1.1)', this)">Hoài cổ</button>
-                    <button class="filter-btn" onclick="setFilter('saturate(1.4)', this)">Tươi sáng</button>
-                    <button class="filter-btn" onclick="setFilter('grayscale(1)', this)">Đen trắng</button>
-                </div>
-            </div>
-            <div class="control-group">
-                <label>Màu khung:</label>
-                <select id="frameColor" onchange="drawCanvas()">
-                    <option value="#ffffff">Trắng tinh khôi</option>
-                    <option value="#fff0f3">Hồng phấn nhẹ</option>
-                    <option value="#fdf6e3">Kem cổ điển</option>
-                    <option value="#2f3542">Đen sang trọng</option>
-                </select>
-            </div>
-            <div class="control-group">
-                <label>Lời nhắn trên ảnh:</label>
-                <input type="text" id="captionInput" value="Khoảnh khắc tuyệt vời..." oninput="drawCanvas()">
-            </div>
-            <canvas id="polaroidCanvas" width="360" height="420"></canvas>
-            <button class="btn-primary" id="savePhotoBtn" onclick="savePhotoMemory()">Lưu Ảnh Này Lên Kho</button>
-
-            <hr style="margin: 20px 0; border:0; border-top:1px solid #dfe4ea;">
-
-            <div class="control-group">
-                <label>3. Hoặc tải Video kỷ niệm lên:</label>
-                <input type="file" id="videoLoader" accept="video/*">
-                <button class="btn-primary" style="background:#2ed573;" onclick="saveVideoMemory()">Tải Video Lên Kho</button>
-            </div>
-
-            <hr style="margin: 20px 0; border:0; border-top:1px solid #dfe4ea;">
-
-            <div class="control-group">
-                <label>4. Cài đặt Nhạc Nền (MP3):</label>
-                <input type="file" id="musicLoader" accept="audio/*">
-            </div>
+            
+            <p style="font-size: 0.9rem;">
+                <strong>NGUYEN MINH QUAN</strong><br>
+                Vietcombank — 0123456789
+            </p>
         </div>
     </div>
 
-    <!-- THANH PHÁT NHẠC NỀN -->
-    <div class="music-bar">
-        <div class="music-info">
-            <span>🎵</span>
-            <span id="musicTitle">Chưa có nhạc nền</span>
-        </div>
-        <button class="music-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
-        <audio id="bgMusic" loop></audio>
-    </div>
+    <footer>
+        <p style="font-family: var(--font-script); font-size: 2.5rem; color: var(--accent-gold);">Thank You!</p>
+        <p style="font-size: 0.95rem; margin-top: 5px;">Minh Quân &amp; Thảo Linh • Forever &amp; Always</p>
+    </footer>
 
-<script>
-    // Thay thông tin Supabase của bạn vào đây:
-    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-    const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    let currentUser = null;
-    let isRegisterMode = false;
-    let startDateVal = '2025-01-01';
-
-    // ================= ĐĂNG NHẬP / ĐĂNG KÝ =================
-    function toggleAuthMode() {
-        isRegisterMode = !isRegisterMode;
-        document.getElementById('authTitle').innerText = isRegisterMode ? 'Tạo Tài Khoản Mới' : 'Đăng Nhập';
-        document.getElementById('authActionBtn').innerText = isRegisterMode ? 'Đăng Ký Ngay' : 'Đăng Nhập';
-        document.getElementById('authSwitchText').innerText = isRegisterMode ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Tạo tài khoản mới';
-    }
-
-    async function handleAuth() {
-        const u = document.getElementById('authUsername').value.trim();
-        const p = document.getElementById('authPassword').value.trim();
-        if (!u || !p) { alert('Vui lòng nhập đầy đủ tên và mật khẩu!'); return; }
-
-        if (isRegisterMode) {
-            const { data, error } = await supabaseClient.from('users').insert([{ username: u, password: p }]);
-            if (error) alert('Tên tài khoản này đã tồn tại!');
-            else { alert('Đăng ký thành công! Hãy đăng nhập.'); toggleAuthMode(); }
-        } else {
-            const { data, error } = await supabaseClient.from('users').select('*').eq('username', u).eq('password', p);
-            if (error || data.length === 0) {
-                alert('Sai tên đăng nhập hoặc mật khẩu!');
-            } else {
-                currentUser = data[0];
-                document.getElementById('authScreen').style.display = 'none';
-                document.getElementById('mainContainer').classList.add('active');
-                document.getElementById('adminTriggerBtn').style.display = 'block';
-                initializeAppAfterLogin();
+    <script>
+        // 1. Lấy tên khách mời tự động từ URL (?guest=Ten+Khach)
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guest = urlParams.get('guest');
+            if (guest) {
+                document.getElementById('guest-name').textContent = guest;
+                document.getElementById('rsvp-name').value = guest;
             }
-        }
-    }
+        });
 
-    // ================= BẢO MẬT VÀO QUẢN TRỊ =================
-    function openAdminCheck() {
-        document.getElementById('confirmPasswordInput').value = '';
-        document.getElementById('passwordModal').classList.add('active');
-    }
+        // 2. Mở thiệp & Tự động phát nhạc
+        const audio = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isPlaying = false;
 
-    function verifyAdminPassword() {
-        const pass = document.getElementById('confirmPasswordInput').value;
-        if (pass === currentUser.password) {
-            document.getElementById('passwordModal').classList.remove('active');
-            document.getElementById('adminModal').classList.add('active');
-            drawCanvas();
-        } else {
-            alert('Mật khẩu không chính xác!');
-        }
-    }
-
-    function closeModal(modalId) {
-        document.getElementById(modalId).classList.remove('active');
-    }
-
-    // ================= KHỞI TẠO SAU KHI ĐĂNG NHẬP =================
-    async function initializeAppAfterLogin() {
-        await loadSettings();
-        loadGallery();
-        setInterval(updateCounter, 1000);
-        updateCounter();
-    }
-
-    // ================= ĐẾM NGÀY =================
-    async function loadSettings() {
-        const { data } = await supabaseClient.from('settings').select('*').eq('key', 'start_date');
-        if (data && data.length > 0) {
-            startDateVal = data[0].value;
-        } else {
-            await supabaseClient.from('settings').insert([{ key: 'start_date', value: '2025-01-01' }]);
-        }
-        document.getElementById('startDateInput').value = startDateVal;
-    }
-
-    async function updateStartDateServer() {
-        startDateVal = document.getElementById('startDateInput').value;
-        await supabaseClient.from('settings').upsert({ key: 'start_date', value: startDateVal });
-        updateCounter();
-    }
-
-    function updateCounter() {
-        const start = new Date(startDateVal + 'T00:00:00');
-        const now = new Date();
-        const diff = Math.max(0, now - start);
-        document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
-        document.getElementById('hours').innerText = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
-        document.getElementById('minutes').innerText = String(Math.floor((diff / 1000 / 60) % 60)).padStart(2, '0');
-        document.getElementById('seconds').innerText = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
-    }
-
-    // ================= THIẾT KẾ ẢNH =================
-    const canvas = document.getElementById('polaroidCanvas');
-    const ctx = canvas.getContext('2d');
-    let uploadedImg = null;
-    let currentFilter = 'none';
-
-    document.getElementById('imageLoader').addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            const img = new Image();
-            img.onload = () => { uploadedImg = img; drawCanvas(); }
-            img.src = event.target.result;
-        }
-        reader.readAsDataURL(file);
-    });
-
-    function setFilter(filterStr, btn) {
-        currentFilter = filterStr;
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        drawCanvas();
-    }
-
-    function drawCanvas() {
-        const frameColor = document.getElementById('frameColor').value;
-        const caption = document.getElementById('captionInput').value;
-        const isDark = frameColor === '#2f3542';
-
-        ctx.fillStyle = frameColor;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        const imgX = 20, imgY = 20, imgSize = 320;
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(imgX, imgY, imgSize, imgSize);
-        ctx.clip();
-
-        if (uploadedImg) {
-            ctx.filter = currentFilter;
-            const scale = Math.max(imgSize / uploadedImg.width, imgSize / uploadedImg.height);
-            const w = uploadedImg.width * scale, h = uploadedImg.height * scale;
-            ctx.drawImage(uploadedImg, imgX + (imgSize - w) / 2, imgY + (imgSize - h) / 2, w, h);
-        } else {
-            ctx.fillStyle = '#dfe4ea';
-            ctx.fillRect(imgX, imgY, imgSize, imgSize);
-            ctx.fillStyle = '#747d8c';
-            ctx.font = '600 15px Quicksand';
-            ctx.textAlign = 'center';
-            ctx.fillText('Chọn ảnh để bắt đầu', canvas.width / 2, imgY + imgSize / 2);
-        }
-        ctx.restore();
-
-        ctx.fillStyle = isDark ? '#ffffff' : '#2f3542';
-        ctx.font = '700 22px "Dancing Script", cursive';
-        ctx.textAlign = 'center';
-        ctx.fillText(caption, canvas.width / 2, 385);
-    }
-
-    async function savePhotoMemory() {
-        if (!uploadedImg) { alert('Chưa chọn ảnh!'); return; }
-        const dataUrl = canvas.toDataURL('image/png');
-        await supabaseClient.from('memories').insert([{ image: dataUrl }]);
-        alert('Đã lưu ảnh lên kho thành công!');
-        document.getElementById('adminModal').classList.remove('active');
-        loadGallery();
-    }
-
-    async function saveVideoMemory() {
-        const fileInput = document.getElementById('videoLoader');
-        const file = fileInput.files[0];
-        if (!file) { alert('Chưa chọn video!'); return; }
-
-        const reader = new FileReader();
-        reader.onload = async function(e) {
-            const base64Video = e.target.result;
-            await supabaseClient.from('memories').insert([{ image: base64Video }]);
-            alert('Đã tải video lên kho thành công!');
-            document.getElementById('adminModal').classList.remove('active');
-            loadGallery();
-        }
-        reader.readAsDataURL(file);
-    }
-
-    // ================= KHO KỶ NIỆM (HIỂN THỊ) =================
-    async function loadGallery() {
-        const { data: photos } = await supabaseClient.from('memories').select('*').order('id', { ascending: false });
-        const grid = document.getElementById('galleryGrid');
-
-        if (!photos || photos.length === 0) {
-            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#747d8c; padding:30px;">Chưa có kỷ niệm nào trên server.</div>';
-            return;
+        function openInvitation() {
+            document.getElementById('envelope-overlay').classList.add('opened');
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.add('playing');
+            }).catch(() => {
+                // Trình duyệt chặn autoplay nếu chưa tương tác đủ
+            });
         }
 
-        grid.innerHTML = photos.map(p => {
-            const isVideo = p.image.startsWith('data:video');
-            return `
-                <div class="memory-item">
-                    ${isVideo ? `<video src="${p.image}" controls></video>` : `<img src="${p.image}" alt="Memory">`}
-                    <div class="memory-actions">
-                        <a href="${p.image}" download="ky-niem" class="btn-sm btn-download">Tải về</a>
-                        <button class="btn-sm btn-delete" onclick="deleteMemory(${p.id})">Xóa</button>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+        function toggleMusic() {
+            if (isPlaying) {
+                audio.pause();
+                musicBtn.classList.remove('playing');
+            } else {
+                audio.play();
+                musicBtn.classList.add('playing');
+            }
+            isPlaying = !isPlaying;
+        }
 
-    async function deleteMemory(id) {
-        if (!confirm('Bạn có chắc muốn xóa kỷ niệm này?')) return;
-        await supabaseClient.from('memories').delete().eq('id', id);
-        loadGallery();
-    }
+        // 3. Đồng hồ đếm ngược (Chỉnh ngày cưới tại đây: YYYY-MM-DDTHH:MM:SS)
+        const weddingDate = new Date("2026-12-20T11:30:00").getTime();
 
-    // ================= NHẠC NỀN =================
-    const bgMusic = document.getElementById('bgMusic');
-    const playPauseBtn = document.getElementById('playPauseBtn');
-    const musicTitle = document.getElementById('musicTitle');
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
 
-    document.getElementById('musicLoader').addEventListener('change', function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        bgMusic.src = URL.createObjectURL(file);
-        musicTitle.innerText = file.name.replace(/\.[^/.]+$/, "");
-        bgMusic.play();
-        playPauseBtn.innerText = '⏸';
-    });
+            if (distance > 0) {
+                document.getElementById("days").innerText = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById("hours").innerText = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById("minutes").innerText = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                document.getElementById("seconds").innerText = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+            }
+        }, 1000);
 
-    function togglePlay() {
-        if (!bgMusic.src) { alert('Chưa chọn nhạc MP3!'); return; }
-        if (bgMusic.paused) { bgMusic.play(); playPauseBtn.innerText = '⏸'; }
-        else { bgMusic.pause(); playPauseBtn.innerText = '▶'; }
-    }
-</script>
+        // 4. Hiệu ứng hiện dần khi cuộn trang
+        const reveals = document.querySelectorAll('.reveal');
+        window.addEventListener('scroll', () => {
+            reveals.forEach(el => {
+                const top = el.getBoundingClientRect().top;
+                if (top < window.innerHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        });
 
+        // 5. Xử lý form RSVP
+        function submitRSVP(e) {
+            e.preventDefault();
+            const name = document.getElementById('rsvp-name').value;
+            alert(`Cảm ơn ${name}! Chúng mình đã ghi nhận xác nhận tham dự của bạn.`);
+            e.target.reset();
+        }
+
+        // 6. Đóng/Mở Modal mừng cưới
+        function toggleModal(show) {
+            const modal = document.getElementById('gift-modal');
+            if (show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
+    </script>
 </body>
 </html>
